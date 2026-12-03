@@ -1,0 +1,20 @@
+{
+  "kind": "jira",
+  "inputs": {
+    "jql": "project = TGS AND fixVersion = \"v2.3\"",
+    "fields": "summary,status"
+  },
+  "reply": [
+    {
+      "id": "10014",
+      "key": "TGS-15",
+      "summary": "Raise the flat shipping fee to $5.00",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-15",
+      "status": {
+        "name": "In Progress",
+        "category": "In Progress",
+        "color": "yellow"
+      }
+    }
+  ]
+}

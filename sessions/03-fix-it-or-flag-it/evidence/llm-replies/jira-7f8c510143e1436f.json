@@ -1,0 +1,93 @@
+{
+  "kind": "jira",
+  "inputs": {
+    "jql": "project = TGS ORDER BY key",
+    "fields": "summary"
+  },
+  "reply": [
+    {
+      "id": "10004",
+      "key": "TGS-5",
+      "summary": "Show line prices and the cart subtotal",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-5"
+    },
+    {
+      "id": "10005",
+      "key": "TGS-6",
+      "summary": "Charge a flat shipping fee at checkout",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-6"
+    },
+    {
+      "id": "10006",
+      "key": "TGS-7",
+      "summary": "Order total equals subtotal plus shipping",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-7"
+    },
+    {
+      "id": "10007",
+      "key": "TGS-8",
+      "summary": "Confirm the order after Place Order",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-8"
+    },
+    {
+      "id": "10008",
+      "key": "TGS-9",
+      "summary": "Show every price in US dollars",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-9"
+    },
+    {
+      "id": "10009",
+      "key": "TGS-10",
+      "summary": "Limit item quantity to available stock",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-10"
+    },
+    {
+      "id": "10010",
+      "key": "TGS-11",
+      "summary": "Keep the cart across reloads and navigation",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-11"
+    },
+    {
+      "id": "10011",
+      "key": "TGS-12",
+      "summary": "Checkout summary matches the cart",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-12"
+    },
+    {
+      "id": "10012",
+      "key": "TGS-13",
+      "summary": "Prevent checkout with an empty cart",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-13"
+    },
+    {
+      "id": "10013",
+      "key": "TGS-14",
+      "summary": "Place each order exactly once, with an order number",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-14"
+    },
+    {
+      "id": "10014",
+      "key": "TGS-15",
+      "summary": "Raise the flat shipping fee to $5.00",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-15"
+    },
+    {
+      "id": "10015",
+      "key": "TGS-16",
+      "summary": "Shopping cart",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-16"
+    },
+    {
+      "id": "10016",
+      "key": "TGS-17",
+      "summary": "Checkout and pricing",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-17"
+    },
+    {
+      "id": "10017",
+      "key": "TGS-18",
+      "summary": "Order placement",
+      "browse_url": "https://maneeshmaddala.atlassian.net/browse/TGS-18"
+    }
+  ]
+}

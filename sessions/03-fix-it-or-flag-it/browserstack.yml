@@ -1,0 +1,16 @@
+# BrowserStack Automate: runs the Playwright tests on real cloud browsers.
+# Keys come from BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY in .env.
+# Not "TechGear Web Store": BrowserStack syncs every cloud build into the Test Management project with the same
+# name (one run plus copies of the test cases). Keeping them apart leaves the curated project clean.
+projectName: TechGear Automate builds
+# The build name shown in Automate. The harness names its own run "Release v2.3" (BROWSERSTACK_BUILD_NAME).
+buildName: Current app (before release v2.3)
+framework: playwright
+platforms:
+  - os: Windows
+    osVersion: 11
+    browserName: chrome
+    browserVersion: latest
+parallelsPerPlatform: 5
+# The shop runs on this laptop; the tunnel lets the cloud browsers reach localhost.
+browserstackLocal: true

@@ -1,0 +1,23 @@
+[
+  {"id": "subtotal-skips-item", "story": "TGS-5", "description": "The cart Subtotal leaves out the last item"},
+  {"id": "item-price-ignores-qty", "story": "TGS-5", "description": "A line shows the unit price, not price × quantity"},
+  {"id": "shipping-plus-1c", "story": "TGS-6", "description": "Shipping is 1¢ higher than the flat rate"},
+  {"id": "shipping-free", "story": "TGS-6", "description": "The Shipping line shows $0.00"},
+  {"id": "total-plus-1c", "story": "TGS-7", "description": "Total is 1¢ higher than Subtotal + Shipping"},
+  {"id": "total-ignores-shipping", "story": "TGS-7", "description": "Total equals the Subtotal"},
+  {"id": "no-confirmation-banner", "story": "TGS-8", "description": "Placing the order shows no confirmation banner"},
+  {"id": "banner-before-click", "story": "TGS-8", "description": "The confirmation banner shows before the order is placed"},
+  {"id": "price-no-decimals", "story": "TGS-9", "description": "Whole-dollar amounts show without cents ($100)"},
+  {"id": "price-no-dollar-sign", "story": "TGS-9", "description": "Amounts show without the $ sign"},
+  {"id": "qty-exceeds-stock", "story": "TGS-10", "description": "Quantity can go one above the stock"},
+  {"id": "qty-can-reach-zero", "story": "TGS-10", "description": "Quantity can go down to 0"},
+  {"id": "cart-resets-on-reload", "story": "TGS-11", "description": "Reloading puts the sample cart back"},
+  {"id": "cancel-clears-cart", "story": "TGS-11", "description": "Cancelling at the cart empties it"},
+  {"id": "checkout-qty-off", "story": "TGS-12", "description": "Checkout shows each quantity one too high"},
+  {"id": "checkout-drops-item", "story": "TGS-12", "description": "Checkout lists only the first item"},
+  {"id": "empty-cart-proceed-enabled", "story": "TGS-13", "description": "Proceed to Checkout stays enabled with an empty cart"},
+  {"id": "empty-checkout-allowed", "story": "TGS-13", "description": "An empty cart can open the checkout page"},
+  {"id": "double-submit", "story": "TGS-14", "description": "Placing an order records it twice"},
+  {"id": "no-order-number", "story": "TGS-14", "description": "The confirmation has no order number"},
+  {"id": "cart-kept-after-order", "story": "TGS-14", "description": "The cart is not emptied after the order"}
+]

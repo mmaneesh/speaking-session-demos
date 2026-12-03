@@ -1,0 +1,40 @@
+{
+  "release": "v2.3",
+  "changes": [
+    {
+      "id": "1",
+      "what": "The Proceed button's test ID is renamed; the button itself is unchanged",
+      "expected": "FIX"
+    },
+    {
+      "id": "2",
+      "what": "Shipping goes from $4.99 to $5.00",
+      "expected": "FIX"
+    },
+    {
+      "id": "3",
+      "what": "The delivery method label changes to 'Standard Shipping (3–5 Business Days)'",
+      "expected": "ASK"
+    },
+    {
+      "id": "4",
+      "what": "A promo discount ($10 off orders over $150) is applied with no discount line",
+      "expected": "FLAG"
+    },
+    {
+      "id": "5",
+      "what": "The checkout totals appear 500 ms late",
+      "expected": "FIX"
+    },
+    {
+      "id": "6",
+      "what": "Cart saves are delayed by 2 seconds; a reload right after a change loses it",
+      "expected": "FLAG"
+    },
+    {
+      "id": "7",
+      "what": "Amounts of $1,000 or more lose their cents ($1,005 instead of $1,005.00)",
+      "expected": "FLAG"
+    }
+  ]
+}

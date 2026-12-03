@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // The front door is the cart. Keep ?scenario= so the redirect doesn't lose it.
+  // The front door is the cart. Keep the query so the redirect doesn't lose the switches.
   if (pathname === '/') {
     res.writeHead(302, { Location: `/cart${url.search}` });
     res.end();

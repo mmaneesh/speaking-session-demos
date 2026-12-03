@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release v2.3 · Harness report</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --line: #e6e8ec; --text: #0f172a; --muted: #64748b; --soft: #f1f3f6; --link: #2563eb;
+  --passed: #16a34a; --passed-soft: #ecfdf3; --flaky: #d97706; --flaky-soft: #fff7e6;
+  --FLAG: #dc2626; --FLAG-soft: #fdecec; --ASK: #7c3aed; --ASK-soft: #f3edff; --FIX: #2563eb; --FIX-soft: #eaf1ff;
+  --unexplained: #64748b; --unexplained-soft: #eef1f5;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --surface: #151b23; --line: #262f3b; --text: #e6edf3; --muted: #8b98a8; --soft: #1b2330; --link: #79a7ff;
+  --passed: #3fb950; --passed-soft: #12281a; --flaky: #f0b429; --flaky-soft: #2d2410;
+  --FLAG: #f87171; --FLAG-soft: #2e1618; --ASK: #b392f8; --ASK-soft: #241c3a; --FIX: #6ea8fe; --FIX-soft: #13233b;
+  --unexplained: #94a3b8; --unexplained-soft: #1e2632; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #151b23; --line: #262f3b; --text: #e6edf3; --muted: #8b98a8; --soft: #1b2330; --link: #79a7ff;
+  --passed: #3fb950; --passed-soft: #12281a; --flaky: #f0b429; --flaky-soft: #2d2410;
+  --FLAG: #f87171; --FLAG-soft: #2e1618; --ASK: #b392f8; --ASK-soft: #241c3a; --FIX: #6ea8fe; --FIX-soft: #13233b;
+  --unexplained: #94a3b8; --unexplained-soft: #1e2632; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
+code { background: var(--soft); padding: 0.1em 0.35em; border-radius: 4px; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.muted { color: var(--muted); } .small { font-size: 13px; } .nowrap { white-space: nowrap; } .center { text-align: center; }
+
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-top: 22px; padding-bottom: 14px; }
+.eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.meta { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+.top-right { display: flex; align-items: center; gap: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: flex-end; font-size: 13.5px; }
+.theme { border: 1px solid var(--line); background: var(--surface); color: var(--text); width: 34px; height: 34px; border-radius: 9px; font-size: 16px; cursor: pointer; flex: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab { border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 550; padding: 10px 12px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--text); }
+.tab .n { font-size: 12px; background: var(--soft); color: var(--muted); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+
+main.wrap { padding-top: 24px; padding-bottom: 56px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+h2 { font-size: 16px; font-weight: 650; margin-bottom: 2px; }
+.empty { text-align: center; color: var(--muted); padding: 48px 0; }
+
+.pill { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.passed { color: var(--passed); background: var(--passed-soft); } .pill.flaky { color: var(--flaky); background: var(--flaky-soft); }
+.pill.FLAG { color: var(--FLAG); background: var(--FLAG-soft); } .pill.ASK { color: var(--ASK); background: var(--ASK-soft); }
+.pill.FIX { color: var(--FIX); background: var(--FIX-soft); } .pill.unexplained { color: var(--unexplained); background: var(--unexplained-soft); }
+
+.ov-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+.ov-chart { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.donut { width: 168px; height: 168px; }
+.donut circle { fill: none; stroke-width: 16; }
+.donut .track { stroke: var(--soft); }
+.arc.passed { stroke: var(--passed); } .arc.flaky { stroke: var(--flaky); } .arc.FLAG { stroke: var(--FLAG); }
+.arc.ASK { stroke: var(--ASK); } .arc.FIX { stroke: var(--FIX); } .arc.unexplained { stroke: var(--unexplained); }
+.donut text { text-anchor: middle; fill: var(--text); } .donut .big { font-size: 28px; font-weight: 700; } .donut .sub { font-size: 11px; fill: var(--muted); }
+.legend { list-style: none; margin: 0; padding: 0; width: 100%; font-size: 13.5px; }
+.legend li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.legend b { margin-left: auto; font-weight: 650; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.sw.passed { background: var(--passed); } .sw.flaky { background: var(--flaky); } .sw.FLAG { background: var(--FLAG); }
+.sw.ASK { background: var(--ASK); } .sw.FIX { background: var(--FIX); } .sw.unexplained { background: var(--unexplained); }
+
+.cause-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.cause-row { display: grid; grid-template-columns: 4px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px 12px 0; border: 1px solid var(--line); border-radius: 10px; color: var(--text); overflow: hidden; }
+.cause-row:hover { text-decoration: none; background: var(--soft); }
+.bar { align-self: stretch; } .bar.FLAG { background: var(--FLAG); } .bar.ASK { background: var(--ASK); } .bar.FIX { background: var(--FIX); } .bar.unexplained { background: var(--unexplained); }
+.cr-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cr-title { font-weight: 550; }
+.cr-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 13px; gap: 2px; }
+.cr-count { color: var(--muted); }
+.ref { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: var(--link); }
+.key { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin: 22px 0 8px; font-size: 13px; color: var(--muted); }
+.key .pill { margin-right: 4px; }
+
+.cause { margin-bottom: 16px; border-left: 4px solid var(--line); scroll-margin-top: 150px; transition: box-shadow 0.3s; }
+.cause.FLAG { border-left-color: var(--FLAG); } .cause.ASK { border-left-color: var(--ASK); } .cause.FIX { border-left-color: var(--FIX); }
+.cause.flash { box-shadow: 0 0 0 3px var(--soft); }
+.cause-head { display: flex; align-items: center; gap: 12px; }
+.cause-head h3 { flex: 1; font-size: 17px; font-weight: 650; }
+.rows { margin: 16px 0 0; }
+.row { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+dt { font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+dd { margin: 0; }
+blockquote { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: 14.5px; }
+.ok { color: var(--passed); font-weight: 700; } .no { color: var(--FLAG); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: ui-monospace, Menlo, monospace; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--soft); color: var(--text); cursor: default; }
+.chips + p { margin: 8px 0 0; }
+.chip.two { outline: 1px dashed var(--muted); }
+.fix-what { margin: 0 0 6px; font-size: 13.5px; }
+.fix-sep { height: 14px; }
+.diff { margin: 0 0 10px; padding: 10px 12px; background: var(--soft); border-radius: 8px; overflow-x: auto; line-height: 1.7; }
+.del { color: var(--FLAG); } .add { color: var(--passed); }
+details summary { cursor: pointer; font-size: 13.5px; color: var(--link); }
+.gate summary { color: var(--text); } .gate ul { list-style: none; padding: 0; margin: 8px 0 0; font-size: 13.5px; }
+.more { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.more > p { margin: 10px 0 0; max-width: 72ch; font-size: 14px; }
+.quotes { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; } .quotes li { margin: 4px 0; }
+
+.table-card { padding: 0; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+td { padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.mono { color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  .top { position: static; }
+  .top-row { flex-direction: column; align-items: flex-start; }
+  .top-right { width: 100%; justify-content: space-between; }
+  .links { justify-content: flex-start; }
+  .ov-grid { grid-template-columns: 1fr; }
+  .cause-row { grid-template-columns: 4px 1fr; }
+  .cr-meta { grid-column: 2; flex-direction: row; gap: 10px; align-items: center; }
+  .cr-main { flex-wrap: wrap; }
+  .row { grid-template-columns: 1fr; gap: 4px; }
+  th:nth-child(4), td:nth-child(4) { display: none; }
+  td, th { padding: 10px 12px; }
+}
+</style>
+<script>try { const t = localStorage.getItem('harness-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <p class="eyebrow">TechGear Web Store · Harness report</p>
+      <h1>Release v2.3</h1>
+      <p class="meta">Nov 10, 2026, 8:48 PM · BrowserStack Automate · Chrome on Windows 11 · AI replies replayed</p>
+    </div>
+    <div class="top-right">
+      <div class="links"><a class="link" href="https://automate.browserstack.com/dashboard/v2/builds/4c60d52bd07f5bf80f8cfc5ff4b2f6c5f3e6bcd2" target="_blank" rel="noopener">Automate build ↗</a><a class="link" href="https://test-management.browserstack.com/projects/4315626/test-runs/TR-32" target="_blank" rel="noopener">Test Management run TR-32 ↗</a><a class="link" href="https://maneeshmaddala.atlassian.net/issues/?jql=project%20%3D%20TGS%20AND%20fixVersion%20%3D%20%22v2.3%22" target="_blank" rel="noopener">Jira release v2.3 ↗</a></div>
+      <button class="theme" type="button" aria-label="Switch light or dark theme" onclick="toggleTheme()">◐</button>
+    </div>
+  </div>
+  <nav class="wrap tabs" aria-label="Report sections"><button type="button" class="tab" data-tab="overview">Overview</button><button type="button" class="tab" data-tab="all">All tests <span class="n">38</span></button><button type="button" class="tab" data-tab="failed">Failed <span class="n">16</span></button><button type="button" class="tab" data-tab="passed">Passed <span class="n">22</span></button><button type="button" class="tab" data-tab="flaky">Flaky <span class="n">0</span></button></nav>
+</header>
+<main class="wrap">
+
+    <section class="panel" id="panel-overview">
+      <div class="ov-grid">
+        <div class="card ov-chart"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="16 of 38 tests failed">
+      <circle class="track" r="54" cx="70" cy="70"></circle><g transform="rotate(-90 70 70)"><circle class="arc passed" r="54" cx="70" cy="70" stroke-dasharray="196.43 142.86" stroke-dashoffset="0.00"><title>Passed: 22</title></circle><circle class="arc FIX" r="54" cx="70" cy="70" stroke-dasharray="62.50 276.79" stroke-dashoffset="-196.43"><title>FIX: 7</title></circle><circle class="arc ASK" r="54" cx="70" cy="70" stroke-dasharray="8.93 330.36" stroke-dashoffset="-258.93"><title>ASK: 1</title></circle><circle class="arc FLAG" r="54" cx="70" cy="70" stroke-dasharray="71.43 267.86" stroke-dashoffset="-267.86"><title>FLAG: 8</title></circle></g>
+      <text x="70" y="66" class="big">16</text><text x="70" y="86" class="sub">of 38 failed</text></svg><ul class="legend"><li><i class="sw passed"></i>Passed<b>22</b></li><li><i class="sw flaky"></i>Flaky<b>0</b></li><li><i class="sw FIX"></i>FIX · fix proposed<b>7</b></li><li><i class="sw ASK"></i>ASK · needs a person<b>1</b></li><li><i class="sw FLAG"></i>FLAG · app bug<b>8</b></li></ul></div>
+        <div class="card">
+          <h2>Why tests failed</h2>
+          <p class="muted small">The harness traced 16 failures to 7 causes. Each was checked against Jira. A test broken by two bugs appears under both.</p>
+          <div class="cause-list"><a class="cause-row" href="#failed" data-goto="FLAG-4">
+        <span class="bar FLAG"></span>
+        <span class="cr-main"><span class="pill FLAG">FLAG</span><span class="cr-title">Checkout total is $10 too low with no explaining line</span></span>
+        <span class="cr-meta"><span class="ref">TGS-7</span><span class="cr-count">5 tests</span></span></a><a class="cause-row" href="#failed" data-goto="FLAG-6">
+        <span class="bar FLAG"></span>
+        <span class="cr-main"><span class="pill FLAG">FLAG</span><span class="cr-title">Cart reverts to sample items after reload instead of keeping changes</span></span>
+        <span class="cr-meta"><span class="ref">TGS-11</span><span class="cr-count">2 tests</span></span></a><a class="cause-row" href="#failed" data-goto="FLAG-7">
+        <span class="bar FLAG"></span>
+        <span class="cr-main"><span class="pill FLAG">FLAG</span><span class="cr-title">Cart subtotal shows &quot;$1,000&quot; instead of two-decimal dollar format</span></span>
+        <span class="cr-meta"><span class="ref">TGS-9</span><span class="cr-count">2 tests</span></span></a><a class="cause-row" href="#failed" data-goto="ASK-3">
+        <span class="bar ASK"></span>
+        <span class="cr-main"><span class="pill ASK">ASK</span><span class="cr-title">Delivery method text changed with no story documenting it</span></span>
+        <span class="cr-meta"><span class="muted">No supporting story found</span><span class="cr-count">1 test</span></span></a><a class="cause-row" href="#failed" data-goto="FIX-2">
+        <span class="bar FIX"></span>
+        <span class="cr-main"><span class="pill FIX">FIX</span><span class="cr-title">Flat shipping fee raised from $4.99 to $5.00</span></span>
+        <span class="cr-meta"><span class="ref">TGS-15</span><span class="cr-count">5 tests</span></span></a><a class="cause-row" href="#failed" data-goto="FIX-2-5">
+        <span class="bar FIX"></span>
+        <span class="cr-main"><span class="pill FIX">FIX</span><span class="cr-title">Test reads subtotal once while it still shows the &quot;…&quot; placeholder</span></span>
+        <span class="cr-meta"><span class="ref">TGS-15</span><span class="cr-count">1 test</span></span></a><a class="cause-row" href="#failed" data-goto="FIX-1-2">
+        <span class="bar FIX"></span>
+        <span class="cr-main"><span class="pill FIX">FIX</span><span class="cr-title">Checkout button lost its test ID; shipping fee now $5.00</span></span>
+        <span class="cr-meta"><span class="ref">TGS-13</span><span class="cr-count">1 test</span></span></a></div>
+        </div>
+      </div>
+      <div class="key">
+        <span><span class="pill FIX">FIX</span> The test is out of date: a fix is proposed and gated</span>
+        <span><span class="pill ASK">ASK</span> No supporting Jira story found: a person decides</span>
+        <span><span class="pill FLAG">FLAG</span> The app breaks a Jira rule: test stays red</span>
+      </div>
+      <p class="muted small center">AI verdicts matched the scenario's expected answers on 7 of 7 changes · every quote checked word for word against Jira</p>
+    </section>
+<section class="panel" id="panel-all" hidden><div class="card table-card"><table><thead><tr><th>Result</th><th>Test case</th><th>Test</th><th>Jira story</th></tr></thead><tbody><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-101</td><td>Survives a reload<br><a class="muted small" href="#failed" data-goto="FLAG-6">Cart reverts to sample items after reload instead of keeping changes</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-102</td><td>Cancelling keeps the cart and stays on the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-103</td><td>Stored quantities above stock are capped and invalid ones dropped</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-104</td><td>Unreadable stored data falls back to the sample cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-105</td><td>Shows each item with its price and the subtotal</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-106</td><td>Increasing and decreasing updates the line, heading and subtotal</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-107</td><td>Changing one item leaves the other alone</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-108</td><td>Quantity cannot go below one</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-109</td><td>Quantity cannot exceed stock and the customer is told why</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-110</td><td>Totals are right: only a mouse</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-111</td><td>Totals are right: mixed quantities</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-112</td><td>Totals are right: full stock of everything<br><a class="muted small" href="#failed" data-goto="FLAG-7">Cart subtotal shows &quot;$1,000&quot; instead of two-decimal dollar format</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-113</td><td>Removing an item takes it out and updates the subtotal</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-114</td><td>Removing an item with a raised quantity removes the whole line</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-115</td><td>Removing the last item shows the empty state and blocks checkout</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-116</td><td>Restoring the sample items brings the default cart back</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-117</td><td>Back to cart keeps the quantities</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-118</td><td>Browser back and forward move between the views and keep state<br><a class="muted small" href="#failed" data-goto="FLAG-4">Checkout total is $10 too low with no explaining line</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-119</td><td>The checkout URL can be reloaded<br><a class="muted small" href="#failed" data-goto="FLAG-4">Checkout total is $10 too low with no explaining line</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-120</td><td>A first visit straight to /checkout shows the sample cart<br><a class="muted small" href="#failed" data-goto="FIX-2">Flat shipping fee raised from $4.99 to $5.00</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-121</td><td>Checkout with an empty cart sends the customer back to the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-122</td><td>The front door redirects to the cart</td><td><span class="muted">—</span></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-123</td><td>The default cart totals $104.99<br><a class="muted small" href="#failed" data-goto="FIX-2">Flat shipping fee raised from $4.99 to $5.00</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-7" target="_blank" rel="noopener">TGS-7</a></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-124</td><td>Matches the cart and adds up: only a mouse<br><a class="muted small" href="#failed" data-goto="FIX-2">Flat shipping fee raised from $4.99 to $5.00</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-12" target="_blank" rel="noopener">TGS-12</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-125</td><td>Matches the cart and adds up: mixed quantities<br><a class="muted small" href="#failed" data-goto="FLAG-4">Checkout total is $10 too low with no explaining line</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-12" target="_blank" rel="noopener">TGS-12</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-126</td><td>Matches the cart and adds up: full stock of everything (shipping stays flat)<br><a class="muted small" href="#failed" data-goto="FLAG-4">Checkout total is $10 too low with no explaining line</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-12" target="_blank" rel="noopener">TGS-12</a></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-127</td><td>An item removed from the cart is not in the summary<br><a class="muted small" href="#failed" data-goto="FIX-2">Flat shipping fee raised from $4.99 to $5.00</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-12" target="_blank" rel="noopener">TGS-12</a></td></tr><tr><td><span class="pill ASK">ASK</span></td><td class="mono">TC-128</td><td>Shows the shipping address, delivery method and payment method<br><a class="muted small" href="#failed" data-goto="ASK-3">Delivery method text changed with no story documenting it</a></td><td><span class="muted">—</span></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-129</td><td>Checkout shows the subtotal and the flat shipping fee<br><a class="muted small" href="#failed" data-goto="FIX-2-5">Test reads subtotal once while it still shows the &quot;…&quot; placeholder</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-6" target="_blank" rel="noopener">TGS-6</a></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-130</td><td>Checkout shows the subtotal, shipping and order total<br><a class="muted small" href="#failed" data-goto="FIX-1-2">Checkout button lost its test ID; shipping fee now $5.00</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-7" target="_blank" rel="noopener">TGS-7</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-131</td><td>Confirms with an order number, locks the button and empties the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-8" target="_blank" rel="noopener">TGS-8</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-132</td><td>A double click places exactly one order</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-133</td><td>Reloading after the order does not place another<br><a class="muted small" href="#failed" data-goto="FLAG-6">Cart reverts to sample items after reload instead of keeping changes</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-134</td><td>Browser back after the order shows an empty cart, not the old one</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-135</td><td>A second purchase starts from a clean checkout</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-136</td><td>If the cart was emptied underneath, no order is placed and the customer returns to the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill FLAG">FLAG</span></td><td class="mono">TC-137</td><td>If the cart changed after the total was shown, the order waits for the customer to review it<br><a class="muted small" href="#failed" data-goto="FLAG-4">Checkout total is $10 too low with no explaining line</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-12" target="_blank" rel="noopener">TGS-12</a></td></tr><tr><td><span class="pill FIX">FIX</span></td><td class="mono">TC-138</td><td>A customer adjusts the cart, reviews the summary and places the order<br><a class="muted small" href="#failed" data-goto="FIX-2">Flat shipping fee raised from $4.99 to $5.00</a></td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-8" target="_blank" rel="noopener">TGS-8</a></td></tr></tbody></table></div></section>
+<section class="panel" id="panel-failed" hidden>
+      <article class="card cause FLAG" id="FLAG-4">
+        <header class="cause-head">
+          <span class="pill FLAG">FLAG</span>
+          <h3>Checkout total is $10 too low with no explaining line</h3>
+          <span class="muted nowrap">5 tests</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><a href="https://maneeshmaddala.atlassian.net/browse/TGS-7" target="_blank" rel="noopener">TGS-7</a> <span class="muted">Order total equals subtotal plus shipping</span><blockquote>“Order Total = Subtotal + Shipping, exactly to the cent” <span class="ok" title="Found word for word in what Jira returned">✓</span></blockquote></dd></div>
+          <div class="row"><dt>Decision</dt><dd>App bug. The tests stay red; changing them would hide the bug.</dd></div>
+          
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="Browser back and forward move between the views and keep state">TC-118</span><span class="chip" title="The checkout URL can be reloaded">TC-119</span><span class="chip" title="Matches the cart and adds up: mixed quantities">TC-125</span><span class="chip two" title="Matches the cart and adds up: full stock of everything (shipping stays flat) · also broken by: Cart subtotal shows &quot;$1,000&quot; instead of two-decimal dollar format">TC-126 +1</span><span class="chip" title="If the cart changed after the total was shown, the order waits for the customer to review it">TC-137</span></div><p class="muted small">Also touched by change 2 (FIX), change 7 (FLAG).</p></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Investigated on TC-118. Looked up in Jira via MCP: read TGS-11 · <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15</span> · <span title="project = TGS AND text ~ &quot;total&quot;">searched → TGS-17, TGS-15, TGS-12, TGS-10</span></p>
+          <p>The cart has 2 keyboards and 1 mouse. That makes a $180.00 subtotal, and with $4.99 shipping the total should be $184.99. The app shows $174.99, which is $10 less. No story in v2.3 documents a discount, and TGS-15 only changes shipping to $5.00. The total is also not 185.00. TGS-7 says nothing may be taken off the total without a line explaining it, so this is an app defect and the test is correct.</p>
+          <ul class="quotes"><li>“Order Total = Subtotal + Shipping, exactly to the cent” <span class="muted">— TGS-7</span> <span class="ok">✓</span></li><li>“nothing is added to or taken off the total without a line explaining it” <span class="muted">— TGS-7</span> <span class="ok">✓</span></li><li>“Expected: &quot;$184.99&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“Received: &quot;$174.99&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article>
+      <article class="card cause FLAG" id="FLAG-6">
+        <header class="cause-head">
+          <span class="pill FLAG">FLAG</span>
+          <h3>Cart reverts to sample items after reload instead of keeping changes</h3>
+          <span class="muted nowrap">2 tests</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a> <span class="muted">Keep the cart across reloads and navigation</span><blockquote>“When I reload the page Then the same items and quantities are still there” <span class="ok" title="Found word for word in what Jira returned">✓</span></blockquote></dd></div>
+          <div class="row"><dt>Decision</dt><dd>App bug. The tests stay red; changing them would hide the bug.</dd></div>
+          
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="Survives a reload">TC-101</span><span class="chip" title="Reloading after the order does not place another">TC-133</span></div></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Investigated on TC-101. Looked up in Jira via MCP: read TGS-11 · <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15, TGS-6</span></p>
+          <p>The test raised the keyboard to 2 and removed the mouse, then reloaded. The subtotal showed $100.00, which is the default cart (1 keyboard and 1 mouse). The edited cart was lost on reload. TGS-11 AC1 says the same items and quantities must remain after a reload. No v2.3 story changes this. The only v2.3 story, TGS-15, changes the shipping fee. So this is an app defect and not a test problem.</p>
+          <ul class="quotes"><li>“When I reload the page Then the same items and quantities are still there” <span class="muted">— TGS-11</span> <span class="ok">✓</span></li><li>“Expected: &quot;$160.00&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“Received: &quot;$100.00&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article>
+      <article class="card cause FLAG" id="FLAG-7">
+        <header class="cause-head">
+          <span class="pill FLAG">FLAG</span>
+          <h3>Cart subtotal shows &quot;$1,000&quot; instead of two-decimal dollar format</h3>
+          <span class="muted nowrap">2 tests</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><a href="https://maneeshmaddala.atlassian.net/browse/TGS-9" target="_blank" rel="noopener">TGS-9</a> <span class="muted">Show every price in US dollars</span><blockquote>“it shows a dollar sign and two decimals, e.g. $80.00 (never $80 or 80.00)” <span class="ok" title="Found word for word in what Jira returned">✓</span></blockquote></dd></div>
+          <div class="row"><dt>Decision</dt><dd>App bug. The tests stay red; changing them would hide the bug.</dd></div>
+          
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="Totals are right: full stock of everything">TC-112</span><span class="chip two" title="Matches the cart and adds up: full stock of everything (shipping stays flat) · also broken by: Checkout total is $10 too low with no explaining line">TC-126 +1</span></div><p class="muted small">Also touched by change 2 (FIX), change 4 (FLAG).</p></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Investigated on TC-112. Looked up in Jira via MCP: read TGS-5 · <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15</span> · <span title="project = TGS AND text ~ &quot;format&quot;">searched → TGS-14, TGS-9</span></p>
+          <p>TGS-9 requires every amount to show a dollar sign and two decimals. The app shows &quot;$1,000&quot; for the subtotal. That has no cents and uses a thousands separator. No v2.3 story changes the price format, so the test is right and the app is wrong.</p>
+          <ul class="quotes"><li>“it shows a dollar sign and two decimals, e.g. $80.00 (never $80 or 80.00)” <span class="muted">— TGS-9</span> <span class="ok">✓</span></li><li>“Expected: &quot;$1000.00&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“Received: &quot;$1,000&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article>
+      <article class="card cause ASK" id="ASK-3">
+        <header class="cause-head">
+          <span class="pill ASK">ASK</span>
+          <h3>Delivery method text changed with no story documenting it</h3>
+          <span class="muted nowrap">1 test</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><span class="muted">No supporting story was found.</span></dd></div>
+          <div class="row"><dt>Decision</dt><dd>A person decides whether this is intended. The tests are left alone.</dd></div>
+          
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="Shows the shipping address, delivery method and payment method">TC-128</span></div></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Investigated on TC-128. Looked up in Jira via MCP: <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15</span> · <span title="project = TGS AND text ~ &quot;shipping&quot;">searched → TGS-17, TGS-15, TGS-7, TGS-6</span> · <span title="project = TGS AND (text ~ &quot;delivery&quot; OR text ~ &quot;Standard&quot; OR text ~ &quot;Flat-Rate&quot;)">searched → TGS-15, TGS-6</span></p>
+          <p>The app shows &quot;Standard Shipping (3–5 Business Days)&quot; where the test expects &quot;Flat-Rate Shipping&quot;. The only v2.3 story, TGS-15, changes the fee to $5.00 and says nothing about the delivery method label. No story in the project documents either label. TGS-6 lists express delivery options as out of scope. I can&#39;t tell whether the label change is intended, so I&#39;m not proposing a test edit. Please ask the product owner to confirm.</p>
+          <ul class="quotes"><li>“Expected substring: &quot;Flat-Rate Shipping&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“Received string: &quot;Standard Shipping (3–5 Business Days)&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“This replaces the $4.99 amount in &quot;Charge a flat shipping fee at checkout&quot;; everything else in that story still applies.” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article>
+      <article class="card cause FIX" id="FIX-2">
+        <header class="cause-head">
+          <span class="pill FIX">FIX</span>
+          <h3>Flat shipping fee raised from $4.99 to $5.00</h3>
+          <span class="muted nowrap">5 tests</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><a href="https://maneeshmaddala.atlassian.net/browse/TGS-15" target="_blank" rel="noopener">TGS-15</a> <span class="muted">Raise the flat shipping fee to $5.00</span><blockquote>“This replaces the $4.99 amount in &quot;Charge a flat shipping fee at checkout&quot;; everything else in that story still applies.” <span class="ok" title="Found word for word in what Jira returned">✓</span></blockquote></dd></div>
+          <div class="row"><dt>Decision</dt><dd>The test looks out of date. The AI proposed a fix and the gate judged it; your test files are not changed.</dd></div>
+          <div class="row"><dt>The fixes</dt><dd><p class="fix-what"><code>fixtures/data.ts</code> · shared test data · one change fixes 4 tests</p>
+            <pre class="diff"><span class="del">− export const SHIPPING_CENTS = 499;</span>
+<span class="add">+ export const SHIPPING_CENTS = 500;</span></pre>
+            <details class="gate"><summary><span class="pill passed">Gate passed</span> 5 of 5 checks</summary>
+              <ul><li class="ok">✓ No sleeps <span class="muted">none</span></li><li class="ok">✓ Not an app bug <span class="muted">no app bug among the causes</span></li><li class="ok">✓ Passes on the release <span class="muted">all 4 tests, 3 of 3 runs</span></li><li class="ok">✓ Breaks nothing else <span class="muted">all 22 tests that passed still pass</span></li><li class="ok">✓ Still catches its bugs <span class="muted">catches all 2 planted bugs</span></li></ul></details><div class="fix-sep"></div><p class="fix-what"><code>checkout/summary.spec.ts</code> · TC-123</p>
+            <pre class="diff"><span class="del">− await expect(checkoutPage.total).toHaveText(&#39;$104.99&#39;);</span>
+<span class="add">+ await expect(checkoutPage.total).toHaveText(&#39;$105.00&#39;);</span></pre>
+            <details class="gate"><summary><span class="pill passed">Gate passed</span> 5 of 5 checks</summary>
+              <ul><li class="ok">✓ No sleeps <span class="muted">none</span></li><li class="ok">✓ Not an app bug <span class="muted">no app bug among the causes</span></li><li class="ok">✓ Passes on the release <span class="muted">3 of 3 runs</span></li><li class="ok">✓ Keeps the other tests <span class="muted">all 5 other tests in the file kept</span></li><li class="ok">✓ Still catches its bugs <span class="muted">catches all 4 planted bugs</span></li></ul></details></dd></div>
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="A first visit straight to /checkout shows the sample cart">TC-120</span><span class="chip" title="The default cart totals $104.99">TC-123</span><span class="chip" title="Matches the cart and adds up: only a mouse">TC-124</span><span class="chip" title="An item removed from the cart is not in the summary">TC-127</span><span class="chip" title="A customer adjusts the cart, reviews the summary and places the order">TC-138</span></div></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Looked up in Jira via MCP: <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15</span></p>
+          <p>TGS-15, in release v2.3, raises the flat shipping fee to $5.00 and replaces the old $4.99. The shared data still has 499 cents, so the tests expect $4.99 and the app shows $5.00. Changing SHIPPING_CENTS to 500 fixes it.</p>
+          <ul class="quotes"><li>“This replaces the $4.99 amount in &quot;Charge a flat shipping fee at checkout&quot;; everything else in that story still applies.” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li><li>“the Shipping line shows $5.00” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article>
+      <article class="card cause FIX" id="FIX-2-5">
+        <header class="cause-head">
+          <span class="pill FIX">FIX</span>
+          <h3>Test reads subtotal once while it still shows the &quot;…&quot; placeholder</h3>
+          <span class="muted nowrap">1 test</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><a href="https://maneeshmaddala.atlassian.net/browse/TGS-15" target="_blank" rel="noopener">TGS-15</a> <span class="muted">Raise the flat shipping fee to $5.00</span><blockquote>“This replaces the $4.99 amount in &quot;Charge a flat shipping fee at checkout&quot;” <span class="ok" title="Found word for word in what Jira returned">✓</span></blockquote></dd></div>
+          <div class="row"><dt>Decision</dt><dd>The test looks out of date. The AI proposed a fix and the gate judged it; your test files are not changed.</dd></div>
+          <div class="row"><dt>The fix</dt><dd><p class="fix-what"><code>checkout/summary-lines.spec.ts</code> · TC-129</p>
+            <pre class="diff"><span class="del">− const subtotal = await page.getByTestId(&#39;subtotal&#39;).textContent();</span>
+<span class="del">− const shipping = await page.getByTestId(&#39;shipping&#39;).textContent();</span>
+<span class="del">− expect(subtotal).toBe(&#39;$100.00&#39;);</span>
+<span class="del">− expect(shipping).toBe(&#39;$4.99&#39;);</span>
+<span class="add">+ await expect(page.getByTestId(&#39;subtotal&#39;)).toHaveText(&#39;$100.00&#39;);</span>
+<span class="add">+ await expect(page.getByTestId(&#39;shipping&#39;)).toHaveText(&#39;$5.00&#39;);</span></pre>
+            <details class="gate"><summary><span class="pill passed">Gate passed</span> 5 of 5 checks</summary>
+              <ul><li class="ok">✓ No sleeps <span class="muted">none</span></li><li class="ok">✓ Not an app bug <span class="muted">no app bug among the causes</span></li><li class="ok">✓ Passes on the release <span class="muted">3 of 3 runs</span></li><li class="ok">✓ Keeps the other tests <span class="muted">all 0 other tests in the file kept</span></li><li class="ok">✓ Still catches its bugs <span class="muted">catches all 2 planted bugs</span></li></ul></details></dd></div>
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="Checkout shows the subtotal and the flat shipping fee">TC-129</span></div></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Looked up in Jira via MCP: read TGS-6 · <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15</span> · <span title="project = TGS AND text ~ &quot;shipping&quot;">searched → TGS-17, TGS-15, TGS-7, TGS-6</span></p>
+          <p>The test reads textContent() once and compares it with toBe, so it caught the &quot;…&quot; placeholder before the values rendered. The summary lines are still loading in the snapshot, and the correct value shows once rendering settles. I switched both lines to polling locator assertions, with no waits. TGS-15, which is in v2.3, replaces the $4.99 shipping fee with $5.00, so the shipping expectation is now $5.00.</p>
+          <ul class="quotes"><li>“Received: &quot;…&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“This replaces the $4.99 amount in &quot;Charge a flat shipping fee at checkout&quot;” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li><li>“the Shipping line shows $5.00” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article>
+      <article class="card cause FIX" id="FIX-1-2">
+        <header class="cause-head">
+          <span class="pill FIX">FIX</span>
+          <h3>Checkout button lost its test ID; shipping fee now $5.00</h3>
+          <span class="muted nowrap">1 test</span>
+        </header>
+        <dl class="rows">
+          <div class="row"><dt>Jira</dt><dd><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a> <span class="muted">Prevent checkout with an empty cart</span><blockquote>“And Proceed to Checkout is disabled” <span class="ok" title="Found word for word in what Jira returned">✓</span></blockquote></dd></div>
+          <div class="row"><dt>Decision</dt><dd>The test looks out of date. The AI proposed a fix and the gate judged it; your test files are not changed.</dd></div>
+          <div class="row"><dt>The fix</dt><dd><p class="fix-what"><code>checkout/totals.spec.ts</code> · TC-130</p>
+            <pre class="diff"><span class="del">− await page.getByTestId(&#39;checkout-btn&#39;).click();</span>
+<span class="del">− await expect(page.getByTestId(&#39;shipping&#39;)).toHaveText(&#39;$4.99&#39;);</span>
+<span class="del">− await expect(page.getByTestId(&#39;total&#39;)).toHaveText(&#39;$104.99&#39;);</span>
+<span class="add">+ await page.getByRole(&#39;button&#39;, { name: /Proceed to Checkout/ }).click();</span>
+<span class="add">+ await expect(page.getByTestId(&#39;shipping&#39;)).toHaveText(&#39;$5.00&#39;);</span>
+<span class="add">+ await expect(page.getByTestId(&#39;total&#39;)).toHaveText(&#39;$105.00&#39;);</span></pre>
+            <details class="gate"><summary><span class="pill passed">Gate passed</span> 5 of 5 checks</summary>
+              <ul><li class="ok">✓ No sleeps <span class="muted">none</span></li><li class="ok">✓ Not an app bug <span class="muted">no app bug among the causes</span></li><li class="ok">✓ Passes on the release <span class="muted">3 of 3 runs</span></li><li class="ok">✓ Keeps the other tests <span class="muted">all 0 other tests in the file kept</span></li><li class="ok">✓ Still catches its bugs <span class="muted">catches all 2 planted bugs</span></li></ul></details></dd></div>
+          <div class="row"><dt>Tests</dt><dd><div class="chips"><span class="chip" title="Checkout shows the subtotal, shipping and order total">TC-130</span></div></dd></div>
+        </dl>
+        <details class="more"><summary>How the harness decided</summary>
+          <p class="muted small">Looked up in Jira via MCP: read TGS-7 · <span title="project = TGS AND fixVersion = &quot;v2.3&quot;">searched → TGS-15, TGS-6</span> · <span title="project = TGS AND text ~ &quot;checkout&quot;">searched → TGS-17, TGS-16, TGS-15, TGS-14</span></p>
+          <p>TGS-13 still describes a &quot;Proceed to Checkout&quot; button, and the snapshot has a button with that name. Only the test ID is gone, so the test should locate it by role. Once past the click, the old $4.99 and $104.99 would fail. TGS-15 (v2.3) replaces $4.99 with a flat $5.00, which makes the default-cart total $105.00. I updated those expected values. The subtotal and total test IDs can&#39;t be checked against this snapshot, because it is the cart page and not checkout.</p>
+          <ul class="quotes"><li>“And Proceed to Checkout is disabled” <span class="muted">— TGS-13</span> <span class="ok">✓</span></li><li>“button &quot;Proceed to Checkout →&quot;” <span class="muted">— the test failure</span> <span class="ok">✓</span></li><li>“the Order Total shows $105.00” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li><li>“the Shipping line shows $5.00” <span class="muted">— TGS-15</span> <span class="ok">✓</span></li></ul>
+        </details>
+      </article></section>
+<section class="panel" id="panel-passed" hidden><div class="card table-card"><table><thead><tr><th>Result</th><th>Test case</th><th>Test</th><th>Jira story</th></tr></thead><tbody><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-102</td><td>Cancelling keeps the cart and stays on the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-103</td><td>Stored quantities above stock are capped and invalid ones dropped</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-104</td><td>Unreadable stored data falls back to the sample cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-105</td><td>Shows each item with its price and the subtotal</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-106</td><td>Increasing and decreasing updates the line, heading and subtotal</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-107</td><td>Changing one item leaves the other alone</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-108</td><td>Quantity cannot go below one</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-109</td><td>Quantity cannot exceed stock and the customer is told why</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-110</td><td>Totals are right: only a mouse</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-111</td><td>Totals are right: mixed quantities</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-113</td><td>Removing an item takes it out and updates the subtotal</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-5" target="_blank" rel="noopener">TGS-5</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-114</td><td>Removing an item with a raised quantity removes the whole line</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-10" target="_blank" rel="noopener">TGS-10</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-115</td><td>Removing the last item shows the empty state and blocks checkout</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-116</td><td>Restoring the sample items brings the default cart back</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-117</td><td>Back to cart keeps the quantities</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-11" target="_blank" rel="noopener">TGS-11</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-121</td><td>Checkout with an empty cart sends the customer back to the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-122</td><td>The front door redirects to the cart</td><td><span class="muted">—</span></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-131</td><td>Confirms with an order number, locks the button and empties the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-8" target="_blank" rel="noopener">TGS-8</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-132</td><td>A double click places exactly one order</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-134</td><td>Browser back after the order shows an empty cart, not the old one</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-135</td><td>A second purchase starts from a clean checkout</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-14" target="_blank" rel="noopener">TGS-14</a></td></tr><tr><td><span class="pill passed">Passed</span></td><td class="mono">TC-136</td><td>If the cart was emptied underneath, no order is placed and the customer returns to the cart</td><td><a href="https://maneeshmaddala.atlassian.net/browse/TGS-13" target="_blank" rel="noopener">TGS-13</a></td></tr></tbody></table></div></section>
+<section class="panel" id="panel-flaky" hidden><p class="empty">No flaky tests: every failure failed again on its retry.</p></section>
+</main>
+<script>
+  function toggleTheme() {
+    const el = document.documentElement;
+    const dark = el.dataset.theme ? el.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    el.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('harness-theme', el.dataset.theme); } catch {}
+  }
+  function show(tab, focus) {
+    document.querySelectorAll('.panel').forEach((p) => (p.hidden = p.id !== 'panel-' + tab));
+    document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+    if (focus) { const el = document.getElementById(focus); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); } }
+    else window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.tab); show(b.dataset.tab); }));
+  document.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#failed'); show('failed', a.dataset.goto); }));
+  show((location.hash.slice(1) || 'overview').replace(/[^a-z]/g, '') || 'overview');
+</script>
+</body>
+</html>

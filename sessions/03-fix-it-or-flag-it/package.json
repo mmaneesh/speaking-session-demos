@@ -1,31 +1,30 @@
 {
-  "name": "fix-it-or-flag-it-demo",
+  "name": "fix-it-or-flag-it",
   "version": "1.0.0",
   "private": true,
-  "description": "Fix It or Flag It: A self-fixing Playwright test loop wrapped in a 6-component Agent Harness.",
+  "description": "Fix what's outdated. Ask what's unclear. Flag what's broken. An evidence-gated AI harness for failing Playwright tests.",
   "type": "module",
   "scripts": {
-    "serve": "tsx shop-app/server.ts",
+    "shop": "tsx shop-app/server.ts",
     "test": "playwright test --project=app",
-    "test:all": "playwright test",
-    "test:scenarios": "playwright test --project=scenarios",
-    "basic-loop": "tsx harness/basic-loop.ts",
-    "report": "playwright show-report",
-    "harness": "tsx harness/agentic-harness.ts",
-    "eval": "tsx harness/eval.ts",
-    "reset": "tsx scripts/reset.ts",
+    "harness": "tsx engine/harness.ts",
+    "harness:step-by-step": "tsx engine/harness.ts --step-by-step",
     "typecheck": "tsc --noEmit",
-    "test:cart": "playwright test --project=app tests/cart",
-    "test:checkout": "playwright test --project=app tests/checkout"
+    "adversary": "tsx engine/adversary.ts",
+    "self-check": "tsx engine/self-check.ts",
+    "test:browserstack": "node --env-file-if-exists=.env node_modules/.bin/browserstack-node-sdk playwright test tests/"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",
+    "@browserstack/mcp-server": "2.2.7",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "dotenv": "^16.4.7",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@types/node": "^22.10.0",
+    "browserstack-node-sdk": "1.75.0",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   }

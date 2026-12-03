@@ -1,0 +1,268 @@
+[
+  {
+    "id": "TC-101",
+    "folder": "Cart",
+    "file": "cart/persistence",
+    "title": "survives a reload",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-102",
+    "folder": "Cart",
+    "file": "cart/persistence",
+    "title": "cancelling keeps the cart and stays on the cart",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-103",
+    "folder": "Cart",
+    "file": "cart/persistence",
+    "title": "stored quantities above stock are capped and invalid ones dropped",
+    "story": "TGS-10"
+  },
+  {
+    "id": "TC-104",
+    "folder": "Cart",
+    "file": "cart/persistence",
+    "title": "unreadable stored data falls back to the sample cart",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-105",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "shows each item with its price and the subtotal",
+    "story": "TGS-5"
+  },
+  {
+    "id": "TC-106",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "increasing and decreasing updates the line, heading and subtotal",
+    "story": "TGS-10"
+  },
+  {
+    "id": "TC-107",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "changing one item leaves the other alone",
+    "story": "TGS-10"
+  },
+  {
+    "id": "TC-108",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "quantity cannot go below one",
+    "story": "TGS-10"
+  },
+  {
+    "id": "TC-109",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "quantity cannot exceed stock and the customer is told why",
+    "story": "TGS-10"
+  },
+  {
+    "id": "TC-110",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "totals are right: only a mouse",
+    "story": "TGS-5"
+  },
+  {
+    "id": "TC-111",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "totals are right: mixed quantities",
+    "story": "TGS-5"
+  },
+  {
+    "id": "TC-112",
+    "folder": "Cart",
+    "file": "cart/quantity",
+    "title": "totals are right: full stock of everything",
+    "story": "TGS-5"
+  },
+  {
+    "id": "TC-113",
+    "folder": "Cart",
+    "file": "cart/remove",
+    "title": "removing an item takes it out and updates the subtotal",
+    "story": "TGS-5"
+  },
+  {
+    "id": "TC-114",
+    "folder": "Cart",
+    "file": "cart/remove",
+    "title": "removing an item with a raised quantity removes the whole line",
+    "story": "TGS-10"
+  },
+  {
+    "id": "TC-115",
+    "folder": "Cart",
+    "file": "cart/remove",
+    "title": "removing the last item shows the empty state and blocks checkout",
+    "story": "TGS-13"
+  },
+  {
+    "id": "TC-116",
+    "folder": "Cart",
+    "file": "cart/remove",
+    "title": "restoring the sample items brings the default cart back",
+    "story": "TGS-13"
+  },
+  {
+    "id": "TC-117",
+    "folder": "Checkout",
+    "file": "checkout/navigation",
+    "title": "back to cart keeps the quantities",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-118",
+    "folder": "Checkout",
+    "file": "checkout/navigation",
+    "title": "browser back and forward move between the views and keep state",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-119",
+    "folder": "Checkout",
+    "file": "checkout/navigation",
+    "title": "the checkout URL can be reloaded",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-120",
+    "folder": "Checkout",
+    "file": "checkout/navigation",
+    "title": "a first visit straight to /checkout shows the sample cart",
+    "story": "TGS-11"
+  },
+  {
+    "id": "TC-121",
+    "folder": "Checkout",
+    "file": "checkout/navigation",
+    "title": "checkout with an empty cart sends the customer back to the cart",
+    "story": "TGS-13"
+  },
+  {
+    "id": "TC-122",
+    "folder": "Checkout",
+    "file": "checkout/navigation",
+    "title": "the front door redirects to the cart",
+    "story": null
+  },
+  {
+    "id": "TC-123",
+    "folder": "Checkout",
+    "file": "checkout/summary",
+    "title": "the default cart totals $104.99",
+    "story": "TGS-7"
+  },
+  {
+    "id": "TC-124",
+    "folder": "Checkout",
+    "file": "checkout/summary",
+    "title": "matches the cart and adds up: only a mouse",
+    "story": "TGS-12"
+  },
+  {
+    "id": "TC-125",
+    "folder": "Checkout",
+    "file": "checkout/summary",
+    "title": "matches the cart and adds up: mixed quantities",
+    "story": "TGS-12"
+  },
+  {
+    "id": "TC-126",
+    "folder": "Checkout",
+    "file": "checkout/summary",
+    "title": "matches the cart and adds up: full stock of everything (shipping stays flat)",
+    "story": "TGS-12"
+  },
+  {
+    "id": "TC-127",
+    "folder": "Checkout",
+    "file": "checkout/summary",
+    "title": "an item removed from the cart is not in the summary",
+    "story": "TGS-12"
+  },
+  {
+    "id": "TC-128",
+    "folder": "Checkout",
+    "file": "checkout/summary",
+    "title": "shows the shipping address, delivery method and payment method",
+    "story": null
+  },
+  {
+    "id": "TC-129",
+    "folder": "Checkout",
+    "file": "checkout/summary-lines",
+    "title": "checkout shows the subtotal and the flat shipping fee",
+    "story": "TGS-6"
+  },
+  {
+    "id": "TC-130",
+    "folder": "Checkout",
+    "file": "checkout/totals",
+    "title": "checkout shows the subtotal, shipping and order total",
+    "story": "TGS-7"
+  },
+  {
+    "id": "TC-131",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "confirms with an order number, locks the button and empties the cart",
+    "story": "TGS-8"
+  },
+  {
+    "id": "TC-132",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "a double click places exactly one order",
+    "story": "TGS-14"
+  },
+  {
+    "id": "TC-133",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "reloading after the order does not place another",
+    "story": "TGS-14"
+  },
+  {
+    "id": "TC-134",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "browser back after the order shows an empty cart, not the old one",
+    "story": "TGS-14"
+  },
+  {
+    "id": "TC-135",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "a second purchase starts from a clean checkout",
+    "story": "TGS-14"
+  },
+  {
+    "id": "TC-136",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "if the cart was emptied underneath, no order is placed and the customer returns to the cart",
+    "story": "TGS-13"
+  },
+  {
+    "id": "TC-137",
+    "folder": "Order placement",
+    "file": "checkout/place-order",
+    "title": "if the cart changed after the total was shown, the order waits for the customer to review it",
+    "story": "TGS-12"
+  },
+  {
+    "id": "TC-138",
+    "folder": "End-to-end journeys",
+    "file": "journey/purchase",
+    "title": "a customer adjusts the cart, reviews the summary and places the order",
+    "story": "TGS-8"
+  }
+]

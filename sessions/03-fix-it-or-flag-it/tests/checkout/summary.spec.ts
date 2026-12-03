@@ -3,7 +3,7 @@ import { test, expect } from '../../fixtures/test.js';
 import { DEFAULT_CART, STOCK, type Cart } from '../../fixtures/data.js';
 
 test.describe('Checkout: summary', () => {
-  test('the default cart totals $104.99', async ({ cartPage, checkoutPage }) => {
+  test('the default cart totals $104.99', { tag: '@TGS-7' }, async ({ cartPage, checkoutPage }) => {
     await cartPage.goto();
     await cartPage.proceedToCheckout();
     await checkoutPage.expectSummary(DEFAULT_CART);
@@ -16,7 +16,7 @@ test.describe('Checkout: summary', () => {
     ['full stock of everything (shipping stays flat)', { keyboard: STOCK, mouse: STOCK }],
   ];
   for (const [name, cart] of carts) {
-    test(`matches the cart and adds up: ${name}`, async ({ cartPage, checkoutPage, storage }) => {
+    test(`matches the cart and adds up: ${name}`, { tag: '@TGS-12' }, async ({ cartPage, checkoutPage, storage }) => {
       await storage.seedCart(cart);
       await cartPage.goto();
       await cartPage.proceedToCheckout();
@@ -24,7 +24,7 @@ test.describe('Checkout: summary', () => {
     });
   }
 
-  test('an item removed from the cart is not in the summary', async ({ cartPage, checkoutPage }) => {
+  test('an item removed from the cart is not in the summary', { tag: '@TGS-12' }, async ({ cartPage, checkoutPage }) => {
     await cartPage.goto();
     await cartPage.remove('keyboard');
     await cartPage.proceedToCheckout();
