@@ -12,7 +12,7 @@ export type Check = { check: string; pass: boolean; detail: string };
 type Test = { file: string; title: string; story: string | null };
 type Runs = Map<string, TestRun>; // one Playwright run's results
 
-const PLANTABLE_BUGS = readJson<{ id: string; story: string }[]>('engine/bugs.json');
+const PLANTABLE_BUGS = readJson<{ id: string; story: string }[]>('engine/data/bugs.json');
 const isTestFile = (file: string) => file.startsWith('tests/');
 const testKey = (t: { file: string; title: string }) => `${t.file} › ${t.title}`;
 const byTest = (runs: Runs) => new Map([...runs.values()].map((r) => [testKey(r), r]));

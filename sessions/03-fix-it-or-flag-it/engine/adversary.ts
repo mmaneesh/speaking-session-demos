@@ -13,9 +13,9 @@ import { CSS, esc } from './report.js';
 import { flaky, passed, readJson, ROOT, run, runProposed, startApp } from './pw.js';
 
 const ATTACK_COUNT = 5;
-const releasePlan = readJson<{ release: string; changes: { id: string }[] }>('engine/scenarios.json');
-const plantableBugs = readJson<{ id: string; story: string; description: string }[]>('engine/bugs.json');
-const testCases = readJson<{ id: string; file: string; title: string }[]>('engine/tm-cases.json');
+const releasePlan = readJson<{ release: string; changes: { id: string }[] }>('engine/data/scenarios.json');
+const plantableBugs = readJson<{ id: string; story: string; description: string }[]>('engine/data/bugs.json');
+const testCases = readJson<{ id: string; file: string; title: string }[]>('engine/data/tm-cases.json');
 const RELEASE = releasePlan.release;
 const CHANGE_IDS = releasePlan.changes.map((c) => c.id);
 const ALL_CHANGES_ON = CHANGE_IDS.join(',');
