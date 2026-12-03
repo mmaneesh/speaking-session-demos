@@ -3,7 +3,7 @@ import { test, expect } from '../../fixtures/test.js';
 import { DEFAULT_CART } from '../../fixtures/data.js';
 
 test.describe('Checkout: navigation', () => {
-  test('back to cart keeps the quantities', async ({ cartPage, checkoutPage, storage }) => {
+  test('back to cart keeps the quantities', { tag: '@TGS-11' }, async ({ cartPage, checkoutPage, storage }) => {
     await storage.seedCart({ keyboard: 4, mouse: 1 });
     await cartPage.goto();
     await cartPage.proceedToCheckout();
@@ -11,7 +11,7 @@ test.describe('Checkout: navigation', () => {
     await cartPage.expectContents({ keyboard: 4, mouse: 1 });
   });
 
-  test('browser back and forward move between the views and keep state', async ({ cartPage, checkoutPage }) => {
+  test('browser back and forward move between the views and keep state', { tag: '@TGS-11' }, async ({ cartPage, checkoutPage }) => {
     await cartPage.goto();
     await cartPage.increase('keyboard');
     await cartPage.proceedToCheckout();
@@ -22,7 +22,7 @@ test.describe('Checkout: navigation', () => {
     await checkoutPage.expectSummary({ keyboard: 2, mouse: 1 });
   });
 
-  test('the checkout URL can be reloaded', async ({ cartPage, checkoutPage, storage }) => {
+  test('the checkout URL can be reloaded', { tag: '@TGS-11' }, async ({ cartPage, checkoutPage, storage }) => {
     await storage.seedCart({ keyboard: 2, mouse: 1 });
     await cartPage.goto();
     await cartPage.proceedToCheckout();
@@ -30,12 +30,12 @@ test.describe('Checkout: navigation', () => {
     await checkoutPage.expectSummary({ keyboard: 2, mouse: 1 });
   });
 
-  test('a first visit straight to /checkout shows the sample cart', async ({ checkoutPage }) => {
+  test('a first visit straight to /checkout shows the sample cart', { tag: '@TGS-11' }, async ({ checkoutPage }) => {
     await checkoutPage.goto();
     await checkoutPage.expectSummary(DEFAULT_CART);
   });
 
-  test('checkout with an empty cart sends the customer back to the cart', async ({ cartPage, page, storage }) => {
+  test('checkout with an empty cart sends the customer back to the cart', { tag: '@TGS-13' }, async ({ cartPage, page, storage }) => {
     await storage.seedCart({});
     await page.goto('/checkout');
     await expect(page).toHaveURL(/\/cart$/);

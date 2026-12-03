@@ -1,7 +1,7 @@
 // The whole customer story, end to end.
 import { test, expect } from '../../fixtures/test.js';
 
-test('a customer adjusts the cart, reviews the summary and places the order', async ({ cartPage, checkoutPage, storage }) => {
+test('a customer adjusts the cart, reviews the summary and places the order', { tag: '@TGS-8' }, async ({ cartPage, checkoutPage, storage }) => {
   await test.step('review the cart', async () => {
     await cartPage.goto();
     await cartPage.expectContents({ keyboard: 1, mouse: 1 });

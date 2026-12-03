@@ -41,6 +41,7 @@
     .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
     .cart-item:last-child { border-bottom: none; }
     .item-title { font-weight: 600; font-size: 1.02rem; margin-bottom: 4px; }
+    .item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .item-meta { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
     .badge { background: var(--badge-bg); color: var(--badge-text); padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
     .stock-note { font-size: 0.8rem; color: var(--warn-text); margin-top: 6px; }
@@ -188,16 +189,32 @@
     ];
     const SEED = { keyboard: 1, mouse: 1 };
 
-    // ?scenario=1..5 flips exactly one behaviour. Anything else is ignored.
-    const rawScenario = new URLSearchParams(location.search).get('scenario');
-    const scenario = ['1', '2', '3', '4', '5'].includes(rawScenario) ? rawScenario : null;
+    // ?changes=1,4,5 switches on release changes (engine/scenarios.json); &fault=<id>,<id> plants bugs
+    // (engine/bugs.json) on top. Both can also come from cookies, which is how the test runner sets them.
+    const params = new URLSearchParams(location.search);
+    const cookie = (k) => { const c = document.cookie.split('; ').find((s) => s.startsWith(`${k}=`)); return c ? decodeURIComponent(c.slice(k.length + 1)) : null; };
+    const changes = new Set((params.get('changes') ?? cookie('changes') ?? '').split(','));
+    const on = (change) => changes.has(change);
+    const faults = new Set((params.get('fault') ?? cookie('fault') ?? '').split(','));
 
     const $ = (id) => document.getElementById(id);
-    const money = (cents) => `$${(cents / 100).toFixed(2)}`;
-    const link = (path) => path + (scenario ? `?scenario=${scenario}` : '');
+    const money = (cents) => {
+      // Change 7: real bug. A "compact price" formatter meant for product banners is used for amounts of
+      // $1,000 or more, so they show rounded to whole dollars with no cents ($1,005 instead of $1004.99).
+      if (on('7') && cents >= 100000) return '$' + Math.round(cents / 100).toLocaleString('en-US');
+      const amount = (cents / 100).toFixed(2);
+      if (faults.has('price-no-decimals') && cents % 100 === 0) return `$${cents / 100}`;
+      return faults.has('price-no-dollar-sign') ? amount : `$${amount}`;
+    };
+    // Faults on quantity limits (rule 6).
+    const maxQty = (p) => p.stock + (faults.has('qty-exceeds-stock') ? 1 : 0);
+    const minQty = faults.has('qty-can-reach-zero') ? 0 : 1;
+    const link = (path) => path + location.search;
 
-    // Scenario 1: a refactor renames the cart's checkout button test id (the button itself is unchanged).
-    if (scenario === '1') $('proceed-btn').setAttribute('data-testid', 'proceed-to-checkout-btn');
+    // Change 1: a refactor renames the cart's checkout button test id (the button itself is unchanged).
+    if (on('1')) $('proceed-btn').setAttribute('data-testid', 'proceed-to-checkout-btn');
+    // Change 3: the delivery method label is reworded, with no changelog entry.
+    if (on('3')) document.querySelector('[data-testid="delivery-method"]').textContent ='Standard Shipping (3–5 Business Days)';
 
     // ───────────── Cart store (sessionStorage) ─────────────
     const read = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
@@ -206,6 +223,7 @@
     // Missing or unreadable storage means a first visit: start with the sample cart.
     // Stored quantities are sanitised: whole numbers from 1 up to stock, anything else drops the item.
     function loadCart() {
+      if (unsaved) return { ...unsaved };
       const stored = read('cart');
       let parsed;
       try { parsed = stored === null ? null : JSON.parse(stored); } catch { parsed = null; }
@@ -213,22 +231,35 @@
       const cart = {};
       for (const p of CATALOG) {
         const q = parsed[p.id];
-        if (Number.isInteger(q) && q >= 1) cart[p.id] = Math.min(q, p.stock);
+        if (Number.isInteger(q) && q >= minQty) cart[p.id] = Math.min(q, maxQty(p));
       }
       return cart;
     }
-    const saveCart = (cart) => write('cart', JSON.stringify(cart));
+    // Change 6: real bug. To cut storage writes, saving the cart was debounced by 2 seconds. The page keeps
+    // the latest cart in memory, but a reload within those 2 seconds loses the unsaved change.
+    let unsaved = null, saveTimer;
+    const saveCart = (cart) => {
+      if (!on('6')) return write('cart', JSON.stringify(cart));
+      unsaved = { ...cart };
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { write('cart', JSON.stringify(unsaved)); unsaved = null; }, 2000);
+    };
+    // Fault cart-resets-on-reload: a reload throws the cart away and starts again from the sample cart.
+    if (faults.has('cart-resets-on-reload') && performance.getEntriesByType('navigation')[0]?.type === 'reload') saveCart({ ...SEED });
 
     function summary(cart) {
-      const lines = CATALOG.filter((p) => cart[p.id]).map((p) => ({ ...p, qty: cart[p.id], lineCents: cart[p.id] * p.unitCents }));
+      const lines = CATALOG.filter((p) => p.id in cart).map((p) => ({ ...p, qty: cart[p.id], lineCents: cart[p.id] * p.unitCents }));
       const subtotal = lines.reduce((n, l) => n + l.lineCents, 0);
       const count = lines.reduce((n, l) => n + l.qty, 0);
-      // Scenarios 2 and 3: flat-rate shipping moved from $4.99 to $5.00.
-      const shipping = scenario === '2' || scenario === '3' ? 500 : 499;
-      // Scenario 4: real bug. A backend promo-code service applies a discount to the total
-      // that never surfaces as its own line item, so it silently clips the total instead
-      // of being itemized.
-      const total = subtotal + shipping - (scenario === '4' ? 1000 : 0);
+      // Change 2: flat-rate shipping moved from $4.99 to $5.00.
+      let shipping = on('2') ? 500 : 499;
+      if (faults.has('shipping-plus-1c')) shipping += 1;
+      if (faults.has('shipping-free')) shipping = 0;
+      // Change 4: real bug. A feature flag for an unreleased promotion ("$10 off orders over $150") was left
+      // on, so the discount comes off the total without ever showing as its own line.
+      const promo = on('4') && subtotal > 15000 ? 1000 : 0;
+      let total = subtotal + (faults.has('total-ignores-shipping') ? 0 : shipping) - promo;
+      if (faults.has('total-plus-1c')) total += 1;
       return { lines, count, subtotal, shipping, total };
     }
 
@@ -242,33 +273,35 @@
       const s = summary(cart);
       if (s.total !== expectedTotal) return { error: 'changed' };
       const order = { number: `TG-${100000 + Math.floor(Math.random() * 900000)}`, totalCents: s.total, count: s.count };
-      write('orderLog', JSON.stringify([...orderLog(), order]));
-      saveCart({});
+      write('orderLog', JSON.stringify([...orderLog(), order, ...(faults.has('double-submit') ? [order] : [])]));
+      if (!faults.has('cart-kept-after-order')) saveCart({});
       return { order };
     }
 
     // ───────────── Page 1: Cart ─────────────
     function rowHtml(l) {
-      const atMax = l.qty >= l.stock;
+      const atMax = l.qty >= maxQty(l);
       return `
         <div class="cart-item" data-testid="cart-item-${l.id}">
           <div>
-            <div class="item-title" data-testid="item-${l.id}-name">${l.name}</div>
+            <div class="item-head">
+              <div class="item-title" data-testid="item-${l.id}-name">${l.name}</div>
+              <span class="badge">In Stock</span>
+            </div>
             <div class="item-meta">
               <span>SKU: ${l.sku}</span><span>•</span>
               <span data-testid="item-${l.id}-unit-price">${money(l.unitCents)} each</span>
-              <span class="badge">In Stock</span>
             </div>
             <div class="stock-note" data-testid="stock-message-${l.id}" ${atMax ? '' : 'hidden'}>Maximum quantity reached: only ${l.stock} available</div>
           </div>
           <div class="item-controls">
             <div class="qty-stepper" role="group" aria-label="${l.name} quantity">
-              <button type="button" class="qty-btn" data-action="dec" data-id="${l.id}" data-testid="qty-decrease-${l.id}" aria-label="Decrease ${l.name} quantity" ${l.qty <= 1 ? 'disabled' : ''}>−</button>
+              <button type="button" class="qty-btn" data-action="dec" data-id="${l.id}" data-testid="qty-decrease-${l.id}" aria-label="Decrease ${l.name} quantity" ${l.qty <= minQty ? 'disabled' : ''}>−</button>
               <span class="qty-value" data-testid="qty-value-${l.id}">${l.qty}</span>
               <button type="button" class="qty-btn" data-action="inc" data-id="${l.id}" data-testid="qty-increase-${l.id}" aria-label="Increase ${l.name} quantity" ${atMax ? 'disabled' : ''}>+</button>
             </div>
             <div class="item-right">
-              <div class="item-price" data-testid="item-${l.id}-price">${money(l.lineCents)}</div>
+              <div class="item-price" data-testid="item-${l.id}-price">${money(faults.has('item-price-ignores-qty') ? l.unitCents : l.lineCents)}</div>
               <button type="button" class="remove-btn" data-action="remove" data-id="${l.id}" data-testid="remove-${l.id}-btn" aria-label="Remove ${l.name}">Remove</button>
             </div>
           </div>
@@ -282,8 +315,8 @@
       $('empty-state').hidden = s.lines.length > 0;
       $('summary-items-label').textContent = `Items (${s.count})`;
       $('summary-items-total').textContent = money(s.subtotal);
-      $('cart-subtotal').textContent = money(s.subtotal);
-      $('proceed-btn').disabled = s.lines.length === 0;
+      $('cart-subtotal').textContent = money(faults.has('subtotal-skips-item') && s.lines.length > 1 ? s.subtotal - s.lines.at(-1).lineCents : s.subtotal);
+      $('proceed-btn').disabled = s.lines.length === 0 && !faults.has('empty-cart-proceed-enabled');
     }
 
     // renderCart() rebuilds the rows, so put keyboard focus back where the user was.
@@ -301,8 +334,8 @@
       const product = CATALOG.find((p) => p.id === id);
       if (!product || !(id in cart)) return;
 
-      if (action === 'inc') cart[id] = Math.min(cart[id] + 1, product.stock);
-      if (action === 'dec') cart[id] = Math.max(cart[id] - 1, 1);
+      if (action === 'inc') cart[id] = Math.min(cart[id] + 1, maxQty(product));
+      if (action === 'dec') cart[id] = Math.max(cart[id] - 1, minQty);
       if (action === 'remove') delete cart[id];
 
       saveCart(cart);
@@ -318,7 +351,10 @@
       $('cart-heading').focus();
     });
 
-    $('cancel-btn').addEventListener('click', () => { $('cancel-notice').hidden = false; });
+    $('cancel-btn').addEventListener('click', () => {
+      $('cancel-notice').hidden = false;
+      if (faults.has('cancel-clears-cart')) { saveCart({}); renderCart(); }
+    });
 
     // ───────────── Page 2: Checkout ─────────────
     const actionBtn = $('primary-action-btn');
@@ -327,14 +363,14 @@
 
     function renderCheckout() {
       const s = summary(loadCart());
-      $('order-lines').innerHTML = s.lines.map((l) => `
+      $('order-lines').innerHTML = (faults.has('checkout-drops-item') ? s.lines.slice(0, 1) : s.lines).map((l) => `
         <div class="line-item">
-          <span data-testid="checkout-${l.id}-label">${l.name} (×${l.qty})</span>
+          <span data-testid="checkout-${l.id}-label">${l.name} (×${faults.has('checkout-qty-off') ? l.qty + 1 : l.qty})</span>
           <span data-testid="checkout-${l.id}-price">${money(l.lineCents)}</span>
         </div>`).join('');
-      // Scenario 5: real but legitimate behaviour. The pricing service the summary totals come
+      // Change 5: real but legitimate behaviour. The pricing service the summary totals come
       // from is slow, so the real values hydrate in shortly after the first paint, not instantly.
-      if (scenario === '5') {
+      if (on('5')) {
         $('co-subtotal').textContent = '…';
         $('co-shipping').textContent = '…';
         $('co-total').textContent = '…';
@@ -355,7 +391,7 @@
       placed = false;
       actionBtn.disabled = false;
       actionBtn.textContent = 'Place Order';
-      $('order-confirmation').hidden = true;
+      $('order-confirmation').hidden = !faults.has('banner-before-click');
       $('changed-notice').hidden = true;
     }
 
@@ -368,8 +404,8 @@
       actionBtn.disabled = true;
       actionBtn.textContent = 'Order Placed';
       $('changed-notice').hidden = true;
-      $('order-number').textContent = result.order.number;
-      $('order-confirmation').hidden = false;
+      $('order-number').textContent = faults.has('no-order-number') ? '' : result.order.number;
+      $('order-confirmation').hidden = faults.has('no-confirmation-banner');
       $('order-confirmation').focus();
     });
 
@@ -380,7 +416,7 @@
       let view = currentView();
       if (view === 'checkout') {
         if (summary(loadCart()).lines.length) resetCheckout();         // fresh checkout for the current cart
-        else if (!placed) { history.replaceState({}, '', link('/cart')); view = 'cart'; }   // nothing to check out
+        else if (!placed && !faults.has('empty-checkout-allowed')) { history.replaceState({}, '', link('/cart')); view = 'cart'; }   // nothing to check out
       }
       const isCheckout = view === 'checkout';
       $('cart-view').hidden = isCheckout;

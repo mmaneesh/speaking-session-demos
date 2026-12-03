@@ -9,5 +9,6 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "gate-runs.nosync", "test-results", "playwright-report"]
 }
