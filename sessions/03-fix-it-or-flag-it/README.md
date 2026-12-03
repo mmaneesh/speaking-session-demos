@@ -64,7 +64,7 @@ harness with a plain "make it pass" AI fixer, the approach those tools share:
    | Not an app bug | One of the test's causes is a FLAG |
    | Passes on the release | The test fails in any of 3 runs, or was renamed or removed |
    | Keeps the other tests | Another test in the file was removed or skipped, passed before and fails now, or failed before and passes now (it may be hiding an app bug). For shared data: any test in the suite that passed now fails |
-   | Still catches its bugs | A bug planted in the app (`engine/bugs.json`, for the stories of every test in the file) made the old tests fail, but not the new ones (a skipped test doesn't count as catching it) |
+   | Still catches its bugs | A bug planted in the app (`engine/data/bugs.json`, for the stories of every test in the file) made the old tests fail, but not the new ones (a skipped test doesn't count as catching it) |
 
    ACCEPT if all pass; REJECT otherwise; ASK if the old tests caught none of their bugs (nothing to compare).
 6. **Record it.** With `--post-to-test-management`, every outcome and its evidence goes into a BrowserStack Test Management run, through
@@ -75,7 +75,7 @@ Everything lands in `evidence/report.html`: the evidence, decisions, fixes as di
 **Behind the scenes:** Claude (`claude-sonnet-5-5`, or `CLAUDE_MODEL`) runs a tool loop over Jira's MCP tools until it calls a `decide` tool,
 validated with Zod. The harness starts both MCP servers itself (`mcp-atlassian` 0.23.1, read-only, via `uvx`; `@browserstack/mcp-server` 2.2.7),
 because its checks are code. The shop reads the release changes and planted bugs from cookies Playwright sets, so the tests never change.
-The AI never sees the expected verdicts in `engine/scenarios.json`.
+The AI never sees the expected verdicts in `engine/data/scenarios.json`.
 
 ## Results
 
@@ -122,7 +122,7 @@ cp .env.example .env
 | `CLAUDE_MODEL` | optional: another Claude model (the saved replies were recorded with `claude-sonnet-5-5`) |
 
 No keys are needed with `--use-saved-ai-replies`. Live runs need a Jira site with project **TGS** (stories TGS-5 to TGS-18) and release **v2.3**
-containing TGS-15. Test Management needs project `PR-2` with the cases in `engine/tm-cases.json`.
+containing TGS-15. Test Management needs project `PR-2` with the cases in `engine/data/tm-cases.json`.
 
 ## Run
 
@@ -146,7 +146,7 @@ npm run harness:step-by-step -- --on-browserstack --post-to-test-management --us
 ## Limits
 
 - Finding the cause needs the app's per-change switches. Two changes that fail only together aren't traced. A real team would map changes to commits.
-- The gate checks the 21 known bugs in `engine/bugs.json`, not every possible bug.
+- The gate checks the 21 known bugs in `engine/data/bugs.json`, not every possible bug.
 - The adversary is 5 attacks in one run: a demonstration, not a benchmark.
 - Fixes are gated one by one, not yet combined into one patch and rerun together.
 - AI-written test code runs on this machine without the `.env` keys in its environment, but it isn't sandboxed.
@@ -163,7 +163,7 @@ npm run harness:step-by-step -- --on-browserstack --post-to-test-management --us
 | `engine/report.ts` | Writes `evidence/report.html` |
 | `engine/adversary.ts` | The adversary; writes `evidence/adversary.html` |
 | `engine/self-check.ts` | The harness's own safety checks |
-| `engine/scenarios.json`, `engine/bugs.json`, `engine/tm-cases.json` | The release's changes, the plantable bugs, the Test Management case map |
+| `engine/data/scenarios.json`, `engine/data/bugs.json`, `engine/data/tm-cases.json` | The release's changes, the plantable bugs, the Test Management case map |
 | `evidence/llm-replies/` | Saved Claude replies and Jira queries |
 | `shop-app/`, `tests/`, `pages/`, `fixtures/` | The demo shop, the 38 tests, page objects, shared test data |
 

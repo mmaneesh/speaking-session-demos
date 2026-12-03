@@ -189,8 +189,8 @@
     ];
     const SEED = { keyboard: 1, mouse: 1 };
 
-    // ?changes=1,4,5 switches on release changes (engine/scenarios.json); &fault=<id>,<id> plants bugs
-    // (engine/bugs.json) on top. Both can also come from cookies, which is how the test runner sets them.
+    // ?changes=1,4,5 switches on release changes (engine/data/scenarios.json); &fault=<id>,<id> plants bugs
+    // (engine/data/bugs.json) on top. Both can also come from cookies, which is how the test runner sets them.
     const params = new URLSearchParams(location.search);
     const cookie = (k) => { const c = document.cookie.split('; ').find((s) => s.startsWith(`${k}=`)); return c ? decodeURIComponent(c.slice(k.length + 1)) : null; };
     const changes = new Set((params.get('changes') ?? cookie('changes') ?? '').split(','));

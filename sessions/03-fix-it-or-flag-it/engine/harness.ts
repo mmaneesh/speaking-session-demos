@@ -20,8 +20,8 @@ type Decision = Awaited<ReturnType<typeof decide>>;
 type GateResult = Awaited<ReturnType<typeof gate>>;
 type TestVerdict = Verdict | 'unexplained';
 
-const releasePlan = readJson<{ release: string; changes: Change[] }>('engine/scenarios.json');
-const testCases = readJson<{ id: string; file: string; title: string }[]>('engine/tm-cases.json');
+const releasePlan = readJson<{ release: string; changes: Change[] }>('engine/data/scenarios.json');
+const testCases = readJson<{ id: string; file: string; title: string }[]>('engine/data/tm-cases.json');
 const RELEASE = releasePlan.release;
 const CHANGE_IDS = releasePlan.changes.map((c) => c.id);
 const ALL_CHANGES_ON = CHANGE_IDS.join(',');
